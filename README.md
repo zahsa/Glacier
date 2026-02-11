@@ -6,10 +6,15 @@ This project utilizes satellite image data to track changes in glacier size and 
 
 # Guideline for team:
 1- Always commit your changes to feature branches named after the specific task you are working on:
+
   feature/method
+  
   feature/test-method-external-data
+  
   feature/apply-method-to-our-data
+  
   You can create more sub-branches in feature if needed.
+  
 2- Once a task is completed, create a Pull Request (PR) to merge your branch into the develop branch.
 
 
