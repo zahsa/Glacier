@@ -4,7 +4,7 @@ This project utilizes satellite image data to track changes in glacier size and 
 
 
 
-# Guideline for team:
+# Guideline for students:
 1- Always commit your changes to feature branches named after the specific task you are working on:
 
   feature/method
