@@ -1,0 +1,7 @@
+matplotlib
+netCDF4
+numpy
+pytest
+torch
+tqdm
+xarray

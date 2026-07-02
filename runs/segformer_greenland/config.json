@@ -1,0 +1,50 @@
+{
+  "data_dir": "/real/folder/that/contains/nc/files",
+  "output_dir": "runs/segformer_greenland",
+  "image_var": "band_data",
+  "mask_var": "mask_combined_binary",
+  "in_channels": 6,
+  "image_size": 256,
+  "batch_size": 8,
+  "epochs": 50,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "val_ratio": 0.15,
+  "test_ratio": 0.15,
+  "seed": 42,
+  "num_workers": 0,
+  "threshold": 0.5,
+  "dice_loss_weight": 1.0,
+  "bce_loss_weight": 1.0,
+  "grad_clip_norm": 1.0,
+  "amp": false,
+  "normalization": "none",
+  "decoder_dim": 256,
+  "embed_dims": [
+    32,
+    64,
+    160,
+    256
+  ],
+  "depths": [
+    2,
+    2,
+    2,
+    2
+  ],
+  "num_heads": [
+    1,
+    2,
+    5,
+    8
+  ],
+  "sr_ratios": [
+    8,
+    4,
+    2,
+    1
+  ],
+  "drop_rate": 0.0,
+  "attn_drop_rate": 0.0,
+  "sample_plots": 5
+}
