@@ -66,3 +66,11 @@ Training outputs:
 - `last_segformer_greenland.pt`: final epoch checkpoint
 - `test_metrics.json`: final held-out test metrics
 - `prediction_examples/`: saved qualitative prediction figures
+
+Generate paper-ready tables and figures from a completed run:
+
+```bash
+python analysis/create_segformer_research_outputs.py \
+  --run-dir runs/segformer_greenland \
+  --output-dir analysis/segformer_paper_outputs
+```

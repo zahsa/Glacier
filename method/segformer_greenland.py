@@ -503,6 +503,14 @@ def save_prediction_examples(
     if count <= 0 or not indices:
         return
 
+    matplotlib_cache = output_dir.parent / ".matplotlib_cache"
+    matplotlib_cache.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("MPLCONFIGDIR", str(matplotlib_cache))
+    os.environ.setdefault("MPLBACKEND", "Agg")
+
+    import matplotlib
+
+    matplotlib.use("Agg", force=True)
     import matplotlib.pyplot as plt
 
     output_dir.mkdir(parents=True, exist_ok=True)
