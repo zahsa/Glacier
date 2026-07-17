@@ -1,20 +1,20 @@
-# Glacier detection and tracking 
+# Binary Mask Integration
 
-This project utilizes satellite image data to detect glaciers and track changes in their size and volume over time. By applying image processing and remote sensing techniques, it quantifies glacier retreat and melting patterns, providing valuable insights into the impacts of climate change. 
+This branch is currently a project scaffold for adding binary glacier/snow masks.
 
+## Current status
 
+There is no implementation, test, dataset, or generated image committed on this branch. The tracked directories contain only placeholders:
 
-# Guideline for students:
-1- Always commit your changes to feature branches named after the specific task you are working on:
+```text
+analysis/   planned analysis and visual validation
+data/       planned local/sample data area
+method/     planned mask-generation implementation
+test/       planned automated tests
+```
 
-  feature/method
-  
-  feature/test-method-external-data
-  
-  feature/apply-method-to-our-data
-  
-  You can create more sub-branches in feature if needed.
-  
-2- Once a task is completed, create a Pull Request (PR) to merge your branch into the develop branch.
+## Intended completion criteria
 
+A future implementation should document the source label format, class definitions, thresholding or rasterization method, nodata handling, spatial alignment, output variable name and dtype, and validation plots. Tests should cover shape/CRS alignment and confirm that the resulting mask contains only valid class values.
 
+No data imagery is available to embed yet.
