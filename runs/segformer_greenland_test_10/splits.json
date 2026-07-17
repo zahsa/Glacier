@@ -1,0 +1,18 @@
+{
+  "train": [
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1007_xc_1472_yc_1984.nc",
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1003_xc_1216_yc_1984.nc",
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1002_xc_1152_yc_1984.nc",
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1008_xc_1536_yc_1984.nc",
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1005_xc_1344_yc_1984.nc",
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1006_xc_1408_yc_1984.nc",
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1009_xc_1600_yc_1984.nc",
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1004_xc_1280_yc_1984.nc"
+  ],
+  "val": [
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1000_xc_1024_yc_1984.nc"
+  ],
+  "test": [
+    "greenland_30m_indices_2015-0000000000-0000006656_patch_1001_xc_1088_yc_1984.nc"
+  ]
+}

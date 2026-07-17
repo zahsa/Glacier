@@ -1,0 +1,50 @@
+{
+  "data_dir": "/Users/rajjayvir/Desktop/data/Greenland_data/2015/summer_test_10",
+  "output_dir": "runs/segformer_greenland_test_10_with_plots",
+  "image_var": "band_data",
+  "mask_var": "mask_combined_binary",
+  "in_channels": 6,
+  "image_size": 256,
+  "batch_size": 2,
+  "epochs": 1,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "val_ratio": 0.15,
+  "test_ratio": 0.15,
+  "seed": 42,
+  "num_workers": 0,
+  "threshold": 0.5,
+  "dice_loss_weight": 1.0,
+  "bce_loss_weight": 1.0,
+  "grad_clip_norm": 1.0,
+  "amp": false,
+  "normalization": "none",
+  "decoder_dim": 16,
+  "embed_dims": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "depths": [
+    2,
+    2,
+    2,
+    2
+  ],
+  "num_heads": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "sr_ratios": [
+    4,
+    2,
+    1,
+    1
+  ],
+  "drop_rate": 0.0,
+  "attn_drop_rate": 0.0,
+  "sample_plots": 1
+}
