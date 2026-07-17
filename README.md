@@ -1,76 +1,72 @@
-# Glacier detection and tracking 
+# SegFormer Greenland Glacier Segmentation
 
-This project utilizes satellite image data to detect glaciers and track changes in their size and volume over time. By applying image processing and remote sensing techniques, it quantifies glacier retreat and melting patterns, providing valuable insights into the impacts of climate change. 
+This branch implements a reproducible SegFormer-style binary segmentation pipeline for Greenland NetCDF patches. It includes training/evaluation code, tests, a research-output generator, and results from a 10-image smoke test.
 
+## Example outputs
 
+![Qualitative SegFormer prediction](analysis/segformer_test_10_paper_outputs/qualitative_examples/greenland_30m_indices_2015-0000000000-0000006656_patch_1001_xc_1088_yc_1984_prediction.png)
 
-# Guideline for students:
-1- Always commit your changes to feature branches named after the specific task you are working on:
+![Training and validation curves](analysis/segformer_test_10_paper_outputs/figure_training_curves.png)
 
-  feature/method
-  
-  feature/test-method-external-data
-  
-  feature/apply-method-to-our-data
-  
-  You can create more sub-branches in feature if needed.
-  
-2- Once a task is completed, create a Pull Request (PR) to merge your branch into the develop branch.
+![Held-out test metrics](analysis/segformer_test_10_paper_outputs/figure_test_metrics.png)
 
+![Dataset class balance](analysis/segformer_test_10_paper_outputs/figure_class_balance.png)
 
-## SegFormer Greenland segmentation
+These figures come from a tiny one-epoch smoke test. They verify the pipeline and visualization workflow, but they are not a publishable model evaluation.
 
-This branch adds a SegFormer-style binary segmentation pipeline for Greenland NetCDF patches. It is designed to mirror the earlier U-Net experiment while adding reproducibility artifacts that are useful for research comparisons.
+## Expected data
 
-Expected NetCDF variables:
+Each `.nc` file must contain:
 
-- `band_data`: six-channel image tensor with shape `(6, H, W)`
-- `mask_combined_binary`: binary glacier/snow mask with shape `(H, W)`
+- `band_data`: six-channel image tensor shaped `(6, H, W)`;
+- `mask_combined_binary`: binary target mask shaped `(H, W)`.
 
-Install dependencies:
+Variable names can be changed with command-line options. Files are split reproducibly into train/validation/test subsets using a configurable random seed.
+
+## Setup
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Run training:
+## Train
 
 ```bash
 python method/segformer_greenland.py \
-  --data-dir /absolute/path/to/your/Greenland_data/summer \
+  --data-dir /absolute/path/to/Greenland_data/summer \
   --output-dir runs/segformer_greenland \
   --epochs 50 \
   --batch-size 8 \
   --lr 1e-4
 ```
 
-The `--data-dir` value must be the real directory containing `.nc` files. To find candidate folders on your machine, run:
+Useful options include `--normalization per_patch_standard`, `--normalization per_patch_robust`, `--amp` for CUDA mixed precision, architecture sizing arguments, and custom `--image-var` / `--mask-var` names. Run `python method/segformer_greenland.py --help` for all options.
 
-```bash
-find /Users/rajjayvir -name "*.nc" -print
-```
+## Training outputs
 
-Useful options:
+- `config.json` — full experiment configuration.
+- `splits.json` — exact train/validation/test filenames.
+- `metrics.csv` — epoch-level train/validation and final test metrics.
+- `best_segformer_greenland.pt` and `last_segformer_greenland.pt` — checkpoints.
+- `test_metrics.json` — held-out Dice, IoU, precision, recall, specificity, and accuracy.
+- `prediction_examples/` — RGB, target, probability, and prediction panels.
 
-- `--normalization per_patch_standard` or `--normalization per_patch_robust` for per-patch band normalization.
-- `--amp` to use mixed precision on CUDA.
-- `--embed-dims`, `--depths`, `--num-heads`, and `--decoder-dim` to scale the SegFormer model.
-- `--image-var` and `--mask-var` if a NetCDF dataset uses different variable names.
-
-Training outputs:
-
-- `config.json`: full experiment configuration
-- `splits.json`: exact train/validation/test filenames
-- `metrics.csv`: epoch-level train/validation metrics plus final test metrics
-- `best_segformer_greenland.pt`: checkpoint selected by best validation Dice
-- `last_segformer_greenland.pt`: final epoch checkpoint
-- `test_metrics.json`: final held-out test metrics
-- `prediction_examples/`: saved qualitative prediction figures
-
-Generate paper-ready tables and figures from a completed run:
+## Create paper artifacts
 
 ```bash
 python analysis/create_segformer_research_outputs.py \
   --run-dir runs/segformer_greenland \
   --output-dir analysis/segformer_paper_outputs
 ```
+
+This produces CSV tables, training curves, test-metric and class-balance figures, qualitative examples, and a Markdown run summary.
+
+## Test
+
+```bash
+pytest -q
+```
+
+## Implementation notes
+
+The model uses four hierarchical overlap-patch embedding stages, spatial-reduction self-attention, Mix-FFN blocks, and an MLP decoder. Training combines BCE-with-logits and soft Dice loss. The best checkpoint is selected by validation Dice, and the final report evaluates the held-out test subset only after training.
