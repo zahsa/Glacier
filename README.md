@@ -1,18 +1,54 @@
 # SegFormer Greenland Glacier Segmentation
 
-This branch implements a reproducible SegFormer-style binary segmentation pipeline for Greenland NetCDF patches. It includes training/evaluation code, tests, a research-output generator, and results from a 10-image smoke test.
+This branch implements a reproducible SegFormer-style binary segmentation pipeline for Greenland NetCDF patches. It includes training/evaluation code, tests, a research-output generator, and completed 50-epoch experiments for summer and winter imagery from 2015 and 2020.
 
-## Example outputs
+## Full training results
 
-![Qualitative SegFormer prediction](analysis/segformer_test_10_paper_outputs/qualitative_examples/greenland_30m_indices_2015-0000000000-0000006656_patch_1001_xc_1088_yc_1984_prediction.png)
+The complete interactive report contains comparison charts, validation-Dice curves, and one representative prediction panel for each run:
 
-![Training and validation curves](analysis/segformer_test_10_paper_outputs/figure_training_curves.png)
+[View the SegFormer Greenland training report](https://claude.ai/code/artifact/8d7ad0ff-e39f-473e-8ea8-ce4eac67e256)
 
-![Held-out test metrics](analysis/segformer_test_10_paper_outputs/figure_test_metrics.png)
+### Held-out test results
 
-![Dataset class balance](analysis/segformer_test_10_paper_outputs/figure_class_balance.png)
+| Run | Test patches | Dice | IoU | Precision | Recall | Specificity | Accuracy | Loss |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Summer 2015 | 439 | 0.896 | 0.811 | 0.893 | 0.899 | 0.970 | 0.954 | 0.390 |
+| Winter 2015 | 605 | 0.882 | 0.788 | 0.876 | 0.887 | 0.973 | 0.958 | 0.512 |
+| Summer 2020 | 1,624 | 0.819 | 0.693 | 0.794 | 0.846 | 0.972 | 0.958 | 0.500 |
+| Winter 2020 | 498 | **0.973** | **0.948** | **0.969** | **0.978** | 0.942 | **0.965** | **0.184** |
 
-These figures come from a tiny one-epoch smoke test. They verify the pipeline and visualization workflow, but they are not a publishable model evaluation.
+Winter 2020 produced the strongest segmentation result, with a Dice score of 0.973 and IoU of 0.948. Summer 2020 was the most challenging run, with a Dice score of 0.819 and IoU of 0.693.
+
+All four runs used a seeded 70%/15%/15% train/validation/test split. The report lists combined counts of 17,783 training, 3,166 validation, and 3,166 test patches. These counts sum to 24,115; the report header currently shows 21,115 total patches and should be corrected after checking the four saved `splits.json` files.
+
+### Training configuration
+
+| Setting | Value |
+|---|---|
+| Architecture | SegFormer-style, four transformer stages |
+| Encoder dimensions | 32, 64, 160, 256 |
+| Decoder dimension | 256 |
+| Input | Six Landsat-derived channels |
+| Patch size | 256 × 256 |
+| Epochs | 50 per run |
+| Batch size | 8 |
+| Optimizer | AdamW |
+| Learning rate | 1e-4 |
+| Schedule | Cosine |
+| Loss | BCE + Dice, equal weighting |
+| Hardware | NVIDIA L40S, 48 GB |
+
+## Committed smoke-test figures
+
+The repository currently contains figures from the earlier 10-image, one-epoch smoke test. They validate the code and artifact-generation workflow but are separate from the full results above.
+
+![Qualitative smoke-test prediction](analysis/segformer_test_10_paper_outputs/qualitative_examples/greenland_30m_indices_2015-0000000000-0000006656_patch_1001_xc_1088_yc_1984_prediction.png)
+
+![Smoke-test training and validation curves](analysis/segformer_test_10_paper_outputs/figure_training_curves.png)
+
+![Smoke-test held-out metrics](analysis/segformer_test_10_paper_outputs/figure_test_metrics.png)
+
+![Smoke-test dataset class balance](analysis/segformer_test_10_paper_outputs/figure_class_balance.png)
 
 ## Expected data
 
@@ -33,14 +69,14 @@ pip install -r requirements.txt
 
 ```bash
 python method/segformer_greenland.py \
-  --data-dir /absolute/path/to/Greenland_data/summer \
-  --output-dir runs/segformer_greenland \
+  --data-dir /absolute/path/to/Greenland_data/summer_2015 \
+  --output-dir runs/segformer_greenland_summer_2015 \
   --epochs 50 \
   --batch-size 8 \
   --lr 1e-4
 ```
 
-Useful options include `--normalization per_patch_standard`, `--normalization per_patch_robust`, `--amp` for CUDA mixed precision, architecture sizing arguments, and custom `--image-var` / `--mask-var` names. Run `python method/segformer_greenland.py --help` for all options.
+Repeat the command with the corresponding data and output directories for winter 2015, summer 2020, and winter 2020. Useful options include `--normalization per_patch_standard`, `--normalization per_patch_robust`, `--amp` for CUDA mixed precision, architecture sizing arguments, and custom `--image-var` / `--mask-var` names. Run `python method/segformer_greenland.py --help` for all options.
 
 ## Training outputs
 
