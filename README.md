@@ -239,12 +239,205 @@ rasters are not committed.
 
 ### Phase 1 visual comparisons
 
-The Phase 1 document contains RGB/index panels, threshold comparisons, confusion
-maps, IoU/F1 charts, and ROC plots. They remain in the source document rather
-than this repository, so they are not embedded here as independently
-reproducible artifacts. The committed accuracy notebook contains the code paths
-that generate the corresponding classes of output, but not the input data or
-rendered files.
+The figures below were extracted directly from the supplied `Phase 1.docx`.
+Large panels were resized and converted to high-quality JPEG for practical
+GitHub rendering; chart PNGs were retained in their original encoded form. The
+five Greenland AGEI galleries reconstruct the original seven-cell Word tables
+in document order and add only the column labels already present in those
+tables. No mask pixels, metric values, or result content were regenerated.
+
+> [!CAUTION]
+> These figures are evidence of the Phase 1 analysis, but they are not fully
+> reproducible from this repository alone because the source rasters, manual
+> masks, and all generated intermediate files are not committed.
+
+#### Greenland: AGEI threshold comparison
+
+In these panels, green is the detected snow/glacier overlay. Each site compares
+the Landsat RGB view, Fmask, NDSI 0.4, and AGEI thresholds 2.0, 1.8, 1.7, and
+1.5. The document uses these views to inspect water, shadow, snow, low-snow, and
+mixed-terrain failure modes.
+
+##### Glacier water — 65.78727° N, 52.61169° W
+
+![Greenland glacier-water site: RGB, Fmask, NDSI, and AGEI threshold comparison](docs/readme/phase1/greenland-agei-water.jpg)
+
+##### Shadowy hill — 65.79305° N, 53.00378° W
+
+![Greenland shadowy-hill site: RGB, Fmask, NDSI, and AGEI threshold comparison](docs/readme/phase1/greenland-agei-shadowy-hill.jpg)
+
+##### Snowy mountain — 65.96991° N, 53.34310° W
+
+![Greenland snowy-mountain site: RGB, Fmask, NDSI, and AGEI threshold comparison](docs/readme/phase1/greenland-agei-snowy-mountain.jpg)
+
+##### Low-snow area — 65.59643° N, 51.36454° W
+
+![Greenland low-snow site: RGB, Fmask, NDSI, and AGEI threshold comparison](docs/readme/phase1/greenland-agei-low-snow.jpg)
+
+##### Mixed snow and ground — 65.45001° N, 51.26034° W
+
+![Greenland mixed snow-and-ground site: RGB, Fmask, NDSI, and AGEI threshold comparison](docs/readme/phase1/greenland-agei-mixed-snow-ground.jpg)
+
+<details>
+<summary>Greenland AGEI close-up inspection figures</summary>
+
+The document uses these crops to inspect candidate false positives at lower
+AGEI thresholds. They should be read as visual inspection evidence, not as a
+quantitative confusion matrix.
+
+| Inspection region | AGEI 1.5 overlay |
+|---|---|
+| ![Greenland close-up inspection region](docs/readme/phase1/greenland-closeup-region.jpg) | ![Greenland close-up with AGEI 1.5 detections](docs/readme/phase1/greenland-closeup-agei-1-5.jpg) |
+
+| Water reference | Detected pixels over water |
+|---|---|
+| ![Greenland water close-up reference](docs/readme/phase1/greenland-water-closeup.jpg) | ![Greenland water close-up with detected pixels](docs/readme/phase1/greenland-water-closeup-detection.jpg) |
+
+| AGEI 1.6 candidate false positive | Clean reference |
+|---|---|
+| ![Greenland AGEI 1.6 candidate false positive](docs/readme/phase1/greenland-agei-1-6-false-positive.jpg) | ![Greenland AGEI 1.6 clean reference](docs/readme/phase1/greenland-agei-1-6-clean-reference.jpg) |
+
+| AGEI 1.7 reference | AGEI 1.7 mask | AGEI 1.8 mask |
+|---|---|---|
+| ![Greenland AGEI 1.7 visual reference](docs/readme/phase1/greenland-agei-1-7-reference.jpg) | ![Greenland AGEI 1.7 mask](docs/readme/phase1/greenland-agei-1-7-mask.jpg) | ![Greenland AGEI 1.8 mask](docs/readme/phase1/greenland-agei-1-8-mask.jpg) |
+
+</details>
+
+#### Svalbard: AGEI threshold comparison
+
+The original Phase 1 panels compare RGB, Fmask, NDSI 0.4, and several AGEI
+thresholds. The document reports that NDSI visibly over-detects snow in the
+water and low-snow scenes, while AGEI thresholds in the 1.8–2.0 range suppress
+more of those false positives.
+
+| Water — 79.10434° N, 23.62952° E | Shadowy hill — 78.06121° N, 16.77255° E |
+|---|---|
+| ![Svalbard water AGEI comparison](docs/readme/phase1/svalbard-agei-water.jpg) | ![Svalbard shadowy-hill AGEI comparison](docs/readme/phase1/svalbard-agei-shadowy-hill.jpg) |
+
+| Snow — 79.87355° N, 26.47497° E | Mixed snow/ground — 79.21233° N, 20.01205° E |
+|---|---|
+| ![Svalbard snow AGEI comparison](docs/readme/phase1/svalbard-agei-snow.jpg) | ![Svalbard mixed snow-and-ground AGEI comparison](docs/readme/phase1/svalbard-agei-mixed-snow-ground.jpg) |
+
+##### Low snow — 77.83298° N, 16.48779° E
+
+![Svalbard low-snow AGEI comparison](docs/readme/phase1/svalbard-agei-low-snow.jpg)
+
+<details>
+<summary>Greenland and Svalbard ANDSI threshold galleries</summary>
+
+The ANDSI panels compare NDSI 0.4 with ANDSI thresholds 0.8, 0.7, 0.6, 0.5,
+and 0.4. Phase 1 describes a trade-off: higher ANDSI thresholds suppress more
+water detections, while lower thresholds preserve more shadowed snow.
+
+##### Greenland ANDSI
+
+| Water | Shadowy hill |
+|---|---|
+| ![Greenland water ANDSI thresholds](docs/readme/phase1/greenland-andsi-water.jpg) | ![Greenland shadowy-hill ANDSI thresholds](docs/readme/phase1/greenland-andsi-shadowy-hill.jpg) |
+
+| Snowy mountain | Low snow |
+|---|---|
+| ![Greenland snowy-mountain ANDSI thresholds](docs/readme/phase1/greenland-andsi-snowy-mountain.jpg) | ![Greenland low-snow ANDSI thresholds](docs/readme/phase1/greenland-andsi-low-snow.jpg) |
+
+![Greenland mixed snow-and-ground ANDSI thresholds](docs/readme/phase1/greenland-andsi-mixed-snow-ground.jpg)
+
+##### Svalbard ANDSI
+
+| Water | Shadowy hill |
+|---|---|
+| ![Svalbard water ANDSI thresholds](docs/readme/phase1/svalbard-andsi-water.jpg) | ![Svalbard shadowy-hill ANDSI thresholds](docs/readme/phase1/svalbard-andsi-shadowy-hill.jpg) |
+
+| Snow | Mixed snow/ground |
+|---|---|
+| ![Svalbard snow ANDSI thresholds](docs/readme/phase1/svalbard-andsi-snow.jpg) | ![Svalbard mixed snow-and-ground ANDSI thresholds](docs/readme/phase1/svalbard-andsi-mixed-snow-ground.jpg) |
+
+![Svalbard low-snow ANDSI thresholds](docs/readme/phase1/svalbard-andsi-low-snow.jpg)
+
+</details>
+
+<details>
+<summary>Svalbard combined-index galleries</summary>
+
+These panels compare seven binary choices: NDSI, ANDSI, AGEI, NDSI + ANDSI,
+NDSI + AGEI, ANDSI + AGEI, and all three indices. The Phase 1 narrative reports
+that `ANDSI + AGEI` provided the most useful specificity/coverage trade-off in
+these scenes and that adding NDSI to that pair produced little visible change.
+This is a document-reported interpretation, not a result recomputed here.
+
+| Snow | Mixed snow/ground |
+|---|---|
+| ![Svalbard snow combined-index comparison](docs/readme/phase1/svalbard-combined-snow.jpg) | ![Svalbard mixed snow-and-ground combined-index comparison](docs/readme/phase1/svalbard-combined-mixed-snow-ground.jpg) |
+
+| Low snow | Shadowy hill |
+|---|---|
+| ![Svalbard low-snow combined-index comparison](docs/readme/phase1/svalbard-combined-low-snow.jpg) | ![Svalbard shadowy-hill combined-index comparison](docs/readme/phase1/svalbard-combined-shadowy-hill.jpg) |
+
+![Svalbard water combined-index comparison](docs/readme/phase1/svalbard-combined-water.jpg)
+
+</details>
+
+#### External validation scenes
+
+Phase 1 also applies the index thresholds to separate European mountain scenes:
+snow at 46.61696° N, 8.39889° E; shadow at 46.86482° N, 8.53928° E; low snow at
+44.88676° N, 6.37427° E; and mixed terrain at 46.53745° N, 9.01845° E.
+
+| Snow | Shadow |
+|---|---|
+| ![External snow-scene index comparison](docs/readme/phase1/external-snow-comparison.jpg) | ![External shadow-scene index comparison](docs/readme/phase1/external-shadow-comparison.jpg) |
+
+| Low snow | Mixed terrain |
+|---|---|
+| ![External low-snow index comparison](docs/readme/phase1/external-low-snow-comparison.jpg) | ![External mixed-terrain index comparison](docs/readme/phase1/external-mixed-comparison.jpg) |
+
+#### External validation confusion maps
+
+In these panels, green is a true positive, red is a false positive, blue is a
+false negative, and black is a true negative. Each figure prints its own
+precision, recall, and F1 values; those labels are the most direct source for a
+single example, while the Phase 1 tables summarized earlier aggregate the
+reported test-region counts.
+
+| Snow | Debris |
+|---|---|
+| ![External snow-scene confusion maps](docs/readme/phase1/external-snow-confusion.jpg) | ![External debris-scene confusion maps](docs/readme/phase1/external-debris-confusion.jpg) |
+
+| Mixed terrain | Shadow |
+|---|---|
+| ![External mixed-terrain confusion maps](docs/readme/phase1/external-mixed-confusion.jpg) | ![External shadow-scene confusion maps](docs/readme/phase1/external-shadow-confusion.jpg) |
+
+<details>
+<summary>Phase 1 IoU/F1 and ROC charts</summary>
+
+The bar charts compare IoU and F1 for the seven binary index choices. The ROC
+figures plot continuous NDSI/AGEI curves and the thresholded combinations in
+false-positive-rate/true-positive-rate space.
+
+##### Snow region
+
+| IoU and F1 | ROC |
+|---|---|
+| ![Snow-region IoU and F1](docs/readme/phase1/snow-iou-f1.png) | ![Snow-region ROC](docs/readme/phase1/snow-roc.png) |
+
+##### Debris region
+
+| IoU and F1 | ROC |
+|---|---|
+| ![Debris-region IoU and F1](docs/readme/phase1/debris-iou-f1.png) | ![Debris-region ROC](docs/readme/phase1/debris-roc.png) |
+
+##### Mixed-terrain region
+
+| IoU and F1 | ROC |
+|---|---|
+| ![Mixed-terrain IoU and F1](docs/readme/phase1/mixed-iou-f1.png) | ![Mixed-terrain ROC](docs/readme/phase1/mixed-roc.png) |
+
+##### Shadow region
+
+| IoU and F1 | ROC |
+|---|---|
+| ![Shadow-region IoU and F1](docs/readme/phase1/shadow-iou-f1.png) | ![Shadow-region ROC](docs/readme/phase1/shadow-roc.png) |
+
+</details>
 
 ### SegFormer full-run metrics
 
