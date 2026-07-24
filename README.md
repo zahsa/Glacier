@@ -4,9 +4,7 @@ This branch implements a reproducible SegFormer-style binary segmentation pipeli
 
 ## Full training results
 
-The complete interactive report contains comparison charts, validation-Dice curves, and one representative prediction panel for each run:
-
-[View the SegFormer Greenland training report](https://claude.ai/code/artifact/8d7ad0ff-e39f-473e-8ea8-ce4eac67e256)
+Four SegFormer models were trained to segment glacier ice from six-channel Landsat-derived patches, one per year/season combination. The extracted report data, charts, and representative predictions are stored in `analysis/segformer_full_results/`; this README has no dependency on an external report.
 
 ### Held-out test results
 
@@ -19,7 +17,49 @@ The complete interactive report contains comparison charts, validation-Dice curv
 
 Winter 2020 produced the strongest segmentation result, with a Dice score of 0.973 and IoU of 0.948. Summer 2020 was the most challenging run, with a Dice score of 0.819 and IoU of 0.693.
 
-All four runs used a seeded 70%/15%/15% train/validation/test split. The report lists combined counts of 17,783 training, 3,166 validation, and 3,166 test patches. These counts sum to 24,115; the report header currently shows 21,115 total patches and should be corrected after checking the four saved `splits.json` files.
+The machine-readable version of this table is available at [`analysis/segformer_full_results/test_metrics.csv`](analysis/segformer_full_results/test_metrics.csv).
+
+### Test Dice and IoU
+
+![Test-set Dice and IoU for all four runs](analysis/segformer_full_results/test_dice_iou_by_run.svg)
+
+### Training convergence
+
+The validation curves show that winter 2020 starts high and remains the strongest run. Summer 2020 plateaus near 0.82 despite using the largest and most varied seasonal dataset.
+
+![Validation Dice across 50 epochs](analysis/segformer_full_results/validation_dice_by_epoch.svg)
+
+### Representative test predictions
+
+Each panel shows the six-channel input rendered as an RGB composite, the ground-truth mask, predicted glacier probability, and the thresholded binary prediction.
+
+#### Summer 2015
+
+![Summer 2015 RGB, ground truth, probability, and prediction](analysis/segformer_full_results/prediction_summer_2015.jpg)
+
+#### Winter 2015
+
+![Winter 2015 RGB, ground truth, probability, and prediction](analysis/segformer_full_results/prediction_winter_2015.jpg)
+
+#### Summer 2020
+
+![Summer 2020 RGB, ground truth, probability, and prediction](analysis/segformer_full_results/prediction_summer_2020.jpg)
+
+#### Winter 2020
+
+![Winter 2020 RGB, ground truth, probability, and prediction](analysis/segformer_full_results/prediction_winter_2020.jpg)
+
+### Dataset split
+
+All four runs used a seeded 70%/15%/15% train/validation/test split. The extracted report shows:
+
+| Split | Combined patches |
+|---|---:|
+| Training | 17,783 |
+| Validation | 3,166 |
+| Test | 3,166 |
+
+The report header displays 21,115 total patches, while the combined split counts sum to 24,115. This discrepancy is retained here for transparency and should be resolved against the four original `splits.json` files.
 
 ### Training configuration
 

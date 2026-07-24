@@ -1,0 +1,375 @@
+<svg class="chart" id="line-chart" viewBox="0 0 800 340" preserveAspectRatio="xMidYMid meet"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}
+
+  :root {
+    color-scheme: light;
+    --page: #eef3f5;
+    --surface: #ffffff;
+    --surface-2: #fcfcfb;
+    --ink: #10202b;
+    --ink-secondary: #45575f;
+    --muted: #7c8d93;
+    --hairline: #dbe4e7;
+    --border: rgba(16, 32, 43, 0.11);
+    --accent: #1d6e85;
+    --accent-ink: #ffffff;
+    --accent-warm: #b5652b;
+    --shadow: 0 1px 2px rgba(16, 32, 43, 0.06), 0 8px 24px -12px rgba(16, 32, 43, 0.18);
+
+    --run-summer-2015: #2a78d6;
+    --run-winter-2015: #c85a1f;
+    --run-summer-2020: #1baf7a;
+    --run-winter-2020: #b8860a;
+    --metric-dice: #2a78d6;
+    --metric-iou: #c85a1f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0a1418;
+      --surface: #101a1f;
+      --surface-2: #171f22;
+      --ink: #e7eef0;
+      --ink-secondary: #a9bec4;
+      --muted: #8299a0;
+      --hairline: #263239;
+      --border: rgba(255, 255, 255, 0.11);
+      --accent: #57bdd4;
+      --accent-ink: #06171c;
+      --accent-warm: #e2914f;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px -12px rgba(0, 0, 0, 0.55);
+
+      --run-summer-2015: #4a92e8;
+      --run-winter-2015: #e07a3d;
+      --run-summer-2020: #2fc78e;
+      --run-winter-2020: #d1a020;
+      --metric-dice: #4a92e8;
+      --metric-iou: #e07a3d;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0a1418;
+    --surface: #101a1f;
+    --surface-2: #171f22;
+    --ink: #e7eef0;
+    --ink-secondary: #a9bec4;
+    --muted: #8299a0;
+    --hairline: #263239;
+    --border: rgba(255, 255, 255, 0.11);
+    --accent: #57bdd4;
+    --accent-ink: #06171c;
+    --accent-warm: #e2914f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px -12px rgba(0, 0, 0, 0.55);
+
+    --run-summer-2015: #4a92e8;
+    --run-winter-2015: #e07a3d;
+    --run-summer-2020: #2fc78e;
+    --run-winter-2020: #d1a020;
+    --metric-dice: #4a92e8;
+    --metric-iou: #e07a3d;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+  a { color: var(--accent); }
+
+  /* ---------- header ---------- */
+  header.report-head {
+    padding: 56px 0 32px;
+    border-bottom: 3px solid var(--accent);
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-size: clamp(30px, 4.4vw, 42px);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+    max-width: 18ch;
+  }
+  .dek {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+    max-width: 62ch;
+    margin: 0 0 26px;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meta-row dt {
+    display: inline;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .meta-row dd {
+    display: inline;
+    margin: 0 0 0 6px;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-item { white-space: nowrap; }
+
+  /* ---------- sections ---------- */
+  section { margin-bottom: 52px; }
+  h2 {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-weight: 500;
+    font-size: 22px;
+    margin: 0 0 6px;
+    letter-spacing: -0.005em;
+  }
+  .section-note {
+    font-size: 14.5px;
+    color: var(--ink-secondary);
+    margin: 0 0 22px;
+    max-width: 68ch;
+    line-height: 1.55;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ---------- stat tiles ---------- */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+  }
+  .tile {
+    padding: 18px 18px 16px;
+    position: relative;
+  }
+  .tile .swatch {
+    width: 10px; height: 10px; border-radius: 50%;
+    display: inline-block; margin-right: 7px; position: relative; top: -1px;
+  }
+  .tile .run-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .tile .run-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .tile .value {
+    font-size: 34px;
+    font-weight: 600;
+    margin-top: 12px;
+    letter-spacing: -0.01em;
+  }
+  .tile .value-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+  .badge {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 3px 8px;
+    border-radius: 100px;
+  }
+  .badge.best { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .badge.lowest { background: color-mix(in srgb, var(--accent-warm) 16%, transparent); color: var(--accent-warm); }
+
+  /* ---------- charts ---------- */
+  .chart-card { padding: 22px 24px 18px; }
+  .chart-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: 8px 16px; margin-bottom: 4px;
+  }
+  .chart-title { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-secondary); }
+  .legend-swatch-line { width: 14px; height: 2px; border-radius: 1px; }
+  .legend-swatch-rect { width: 10px; height: 10px; border-radius: 2px; }
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart-svg-wrap { position: relative; margin-top: 10px; }
+  .axis-tick { font-size: 10.5px; fill: var(--muted); font-family: -apple-system, sans-serif; }
+  .grid-line { stroke: var(--hairline); stroke-width: 1; }
+  .baseline { stroke: var(--muted); stroke-width: 1; opacity: 0.5; }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--page);
+    font-size: 12px;
+    line-height: 1.5;
+    border-radius: 7px;
+    padding: 8px 10px;
+    box-shadow: 0 8px 20px -6px rgba(0,0,0,0.4);
+    opacity: 0;
+    transition: opacity 0.08s ease;
+    z-index: 5;
+    white-space: nowrap;
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip .t-row { display: flex; align-items: center; gap: 6px; }
+  .tooltip .t-key { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .tooltip .t-val { font-variant-numeric: tabular-nums; font-weight: 600; margin-left: auto; padding-left: 10px; }
+  .tooltip .t-head { font-weight: 700; margin-bottom: 3px; opacity: 0.85; }
+  .crosshair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; pointer-events: none; opacity: 0; }
+  .hit-col { fill: transparent; }
+  .bar-hit { cursor: pointer; }
+  .end-label { font-size: 11.5px; font-weight: 600; font-family: -apple-system, sans-serif; }
+  .end-label-leader { stroke-width: 1; opacity: 0.55; }
+  .value-tip { font-size: 11px; font-weight: 600; font-family: -apple-system, sans-serif; fill: var(--ink-secondary); }
+
+  /* ---------- table ---------- */
+  .table-scroll { overflow-x: auto; border-radius: 10px; }
+  table.metrics {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 640px;
+  }
+  table.metrics th, table.metrics td {
+    padding: 10px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--hairline);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  table.metrics th:first-child, table.metrics td:first-child {
+    text-align: left;
+    font-variant-numeric: normal;
+  }
+  table.metrics thead th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  table.metrics tbody tr:last-child td { border-bottom: none; }
+  table.metrics tbody th {
+    text-align: left;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  table.metrics td.hero-metric { font-weight: 700; color: var(--ink); }
+  .row-swatch { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+  /* ---------- gallery ---------- */
+  .gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 640px) {
+    .gallery { grid-template-columns: 1fr; }
+  }
+  .gallery figure {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .gallery img { width: 100%; display: block; }
+  .gallery figcaption {
+    padding: 10px 14px 13px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+  .gallery figcaption strong { color: var(--ink); font-weight: 600; }
+  .gallery figcaption .cap-dice { float: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  /* ---------- methodology ---------- */
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px 28px;
+  }
+  @media (max-width: 640px) {
+    .method-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .method-item dt {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .method-item dd {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .method-item dd.mono {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
+    font-size: 12.5px;
+    word-break: break-all;
+  }
+
+  footer.report-foot {
+    padding-top: 28px;
+    border-top: 1px solid var(--hairline);
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .view-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .view-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .table-view { display: none; margin-top: 14px; }
+  .table-view.show { display: block; }
+</style><line class="grid-line" x1="44" x2="716" y1="310" y2="310"></line><text class="axis-tick" x="36" y="313" text-anchor="end">0.70</text><line class="grid-line" x1="44" x2="716" y1="251.19999999999996" y2="251.19999999999996"></line><text class="axis-tick" x="36" y="254.19999999999996" text-anchor="end">0.76</text><line class="grid-line" x1="44" x2="716" y1="192.40000000000003" y2="192.40000000000003"></line><text class="axis-tick" x="36" y="195.40000000000003" text-anchor="end">0.82</text><line class="grid-line" x1="44" x2="716" y1="133.59999999999997" y2="133.59999999999997"></line><text class="axis-tick" x="36" y="136.59999999999997" text-anchor="end">0.88</text><line class="grid-line" x1="44" x2="716" y1="74.80000000000005" y2="74.80000000000005"></line><text class="axis-tick" x="36" y="77.80000000000005" text-anchor="end">0.94</text><line class="grid-line" x1="44" x2="716" y1="16" y2="16"></line><text class="axis-tick" x="36" y="19" text-anchor="end">1.00</text><text class="axis-tick" x="44" y="330" text-anchor="middle">1</text><text class="axis-tick" x="167.42857142857144" y="330" text-anchor="middle">10</text><text class="axis-tick" x="304.57142857142856" y="330" text-anchor="middle">20</text><text class="axis-tick" x="441.7142857142857" y="330" text-anchor="middle">30</text><text class="axis-tick" x="578.8571428571429" y="330" text-anchor="middle">40</text><text class="axis-tick" x="716" y="330" text-anchor="middle">50</text><line class="baseline" x1="44" x2="716" y1="310" y2="310"></line><path d="M44,179.562 L57.714285714285715,168.88 L71.42857142857143,161.72600000000006 L85.14285714285714,164.46999999999997 L98.85714285714286,165.15599999999995 L112.57142857142857,153.88600000000002 L126.28571428571429,152.8079999999999 L140,157.41399999999996 L153.71428571428572,143.69399999999996 L167.42857142857144,162.21599999999998 L181.14285714285714,149.084 L194.85714285714286,148.202 L208.57142857142858,150.35799999999998 L222.28571428571428,143.49799999999996 L236,138.79399999999995 L249.71428571428572,141.34199999999998 L263.42857142857144,137.03000000000003 L277.1428571428571,133.89399999999995 L290.8571428571429,132.91399999999993 L304.57142857142856,133.99199999999993 L318.2857142857143,133.99199999999993 L332,133.79599999999994 L345.7142857142857,130.464 L359.42857142857144,129.67999999999998 L373.14285714285717,128.89599999999996 L386.85714285714283,129.77799999999996 L400.57142857142856,129.38600000000002 L414.2857142857143,128.69999999999996 L428,129.288 L441.7142857142857,127.426 L455.42857142857144,126.34800000000003 L469.14285714285717,127.13199999999993 L482.85714285714283,126.93599999999995 L496.57142857142856,125.85799999999998 L510.2857142857143,127.81799999999996 L524,125.85799999999998 L537.7142857142858,126.25000000000003 L551.4285714285714,125.662 L565.1428571428571,125.46600000000002 L578.8571428571429,124.97599999999994 L592.5714285714286,124.87799999999996 L606.2857142857143,124.68199999999997 L620,125.27000000000004 L633.7142857142857,124.58399999999999 L647.4285714285714,124.97599999999994 L661.1428571428571,124.388 L674.8571428571429,124.77999999999997 L688.5714285714286,124.486 L702.2857142857143,124.486 L716,124.486" fill="none" stroke="var(--run-summer-2015)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="716" cy="124.486" r="4" fill="var(--run-summer-2015)" stroke="var(--surface)" stroke-width="2"></circle><path d="M44,198.37800000000001 L57.714285714285715,184.756 L71.42857142857143,181.81599999999997 L85.14285714285714,190.83199999999997 L98.85714285714286,174.858 L112.57142857142857,180.54200000000003 L126.28571428571429,164.078 L140,169.86 L153.71428571428572,175.05399999999997 L167.42857142857144,194.458 L181.14285714285714,183.3839999999999 L194.85714285714286,161.43199999999993 L208.57142857142858,169.86 L222.28571428571428,158.49199999999993 L236,155.84600000000003 L249.71428571428572,159.96200000000002 L263.42857142857144,149.96600000000004 L277.1428571428571,151.63199999999995 L290.8571428571429,156.82600000000002 L304.57142857142856,153.396 L318.2857142857143,146.92800000000005 L332,143.98800000000006 L345.7142857142857,141.53799999999998 L359.42857142857144,143.39999999999998 L373.14285714285717,152.12199999999999 L386.85714285714283,145.16400000000002 L400.57142857142856,138.89199999999994 L414.2857142857143,139.382 L428,137.226 L441.7142857142857,137.91199999999992 L455.42857142857144,136.93199999999993 L469.14285714285717,139.87199999999993 L482.85714285714283,136.53999999999996 L496.57142857142856,139.186 L510.2857142857143,135.85399999999996 L524,135.462 L537.7142857142858,134.09000000000003 L551.4285714285714,136.93199999999993 L565.1428571428571,134.57999999999998 L578.8571428571429,134.09000000000003 L592.5714285714286,133.50199999999998 L606.2857142857143,133.306 L620,133.59999999999997 L633.7142857142857,133.11 L647.4285714285714,133.01199999999994 L661.1428571428571,133.50199999999998 L674.8571428571429,132.71799999999996 L688.5714285714286,133.01199999999994 L702.2857142857143,132.81599999999997 L716,132.81599999999997" fill="none" stroke="var(--run-winter-2015)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="716" cy="132.81599999999997" r="4" fill="var(--run-winter-2015)" stroke="var(--surface)" stroke-width="2"></circle><path d="M44,273.642 L57.714285714285715,241.39999999999995 L71.42857142857143,247.77 L85.14285714285714,232.09 L98.85714285714286,236.40199999999996 L112.57142857142857,227.67999999999992 L126.28571428571429,219.93799999999993 L140,221.8979999999999 L153.71428571428572,220.13400000000001 L167.42857142857144,214.05799999999994 L181.14285714285714,211.90199999999993 L194.85714285714286,223.46599999999998 L208.57142857142858,216.41 L222.28571428571428,208.56999999999996 L236,213.76399999999995 L249.71428571428572,207.394 L263.42857142857144,208.17800000000003 L277.1428571428571,214.156 L290.8571428571429,215.62599999999995 L304.57142857142856,216.41 L318.2857142857143,207.394 L332,202.68999999999997 L345.7142857142857,203.66999999999996 L359.42857142857144,200.338 L373.14285714285717,200.04399999999993 L386.85714285714283,201.514 L400.57142857142856,202.59199999999998 L414.2857142857143,201.41600000000003 L428,200.04399999999993 L441.7142857142857,200.338 L455.42857142857144,199.94599999999994 L469.14285714285717,198.476 L482.85714285714283,197.00599999999994 L496.57142857142856,197.398 L510.2857142857143,197.78999999999996 L524,199.94599999999994 L537.7142857142858,196.418 L551.4285714285714,196.516 L565.1428571428571,196.712 L578.8571428571429,196.712 L592.5714285714286,196.32000000000002 L606.2857142857143,197.3 L620,196.12399999999994 L633.7142857142857,195.634 L647.4285714285714,195.732 L661.1428571428571,195.732 L674.8571428571429,195.634 L688.5714285714286,195.536 L702.2857142857143,195.732 L716,195.732" fill="none" stroke="var(--run-summer-2020)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="716" cy="195.732" r="4" fill="var(--run-summer-2020)" stroke="var(--surface)" stroke-width="2"></circle><path d="M44,47.751999999999995 L57.714285714285715,52.847999999999956 L71.42857142857143,44.90999999999998 L85.14285714285714,44.714 L98.85714285714286,47.16400000000006 L112.57142857142857,42.851999999999975 L126.28571428571429,42.558000000000014 L140,42.36200000000004 L153.71428571428572,42.06799999999997 L167.42857142857144,41.774 L181.14285714285714,43.145999999999944 L194.85714285714286,41.676000000000016 L208.57142857142858,42.36200000000004 L222.28571428571428,41.284000000000056 L236,41.676000000000016 L249.71428571428572,41.38200000000005 L263.42857142857144,41.08799999999995 L277.1428571428571,40.598 L290.8571428571429,40.598 L304.57142857142856,40.69599999999999 L318.2857142857143,40.40200000000002 L332,40.500000000000014 L345.7142857142857,40.30400000000003 L359.42857142857144,40.30400000000003 L373.14285714285717,40.500000000000014 L386.85714285714283,40.69599999999999 L400.57142857142856,40.107999999999954 L414.2857142857143,40.107999999999954 L428,40.00999999999996 L441.7142857142857,40.40200000000002 L455.42857142857144,40.107999999999954 L469.14285714285717,40.00999999999996 L482.85714285714283,40.40200000000002 L496.57142857142856,39.81399999999999 L510.2857142857143,39.81399999999999 L524,39.81399999999999 L537.7142857142858,39.91199999999998 L551.4285714285714,39.81399999999999 L565.1428571428571,39.81399999999999 L578.8571428571429,39.81399999999999 L592.5714285714286,39.81399999999999 L606.2857142857143,39.81399999999999 L620,39.81399999999999 L633.7142857142857,39.716 L647.4285714285714,39.716 L661.1428571428571,39.81399999999999 L674.8571428571429,39.716 L688.5714285714286,39.716 L702.2857142857143,39.716 L716,39.716" fill="none" stroke="var(--run-winter-2020)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="716" cy="39.716" r="4" fill="var(--run-winter-2020)" stroke="var(--surface)" stroke-width="2"></circle><text class="end-label" x="734" y="43.716" fill="var(--run-winter-2020)">Winter '</text><text class="end-label" x="734" y="128.486" fill="var(--run-summer-2015)">Summer '15</text><line class="end-label-leader" x1="722" x2="732" y1="132.81599999999997" y2="139.486" stroke="var(--run-winter-2015)"></line><text class="end-label" x="734" y="143.486" fill="var(--run-winter-2015)">Winter '15</text><text class="end-label" x="734" y="199.732" fill="var(--run-summer-2020)">Summer '</text><line class="crosshair" y1="16" y2="310"></line><rect class="hit-col" x="44" y="16" width="672" height="294"></rect></svg>
