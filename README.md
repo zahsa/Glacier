@@ -78,18 +78,6 @@ The report header displays 21,115 total patches, while the combined split counts
 | Loss | BCE + Dice, equal weighting |
 | Hardware | NVIDIA L40S, 48 GB |
 
-## Committed smoke-test figures
-
-The repository currently contains figures from the earlier 10-image, one-epoch smoke test. They validate the code and artifact-generation workflow but are separate from the full results above.
-
-![Qualitative smoke-test prediction](analysis/segformer_test_10_paper_outputs/qualitative_examples/greenland_30m_indices_2015-0000000000-0000006656_patch_1001_xc_1088_yc_1984_prediction.png)
-
-![Smoke-test training and validation curves](analysis/segformer_test_10_paper_outputs/figure_training_curves.png)
-
-![Smoke-test held-out metrics](analysis/segformer_test_10_paper_outputs/figure_test_metrics.png)
-
-![Smoke-test dataset class balance](analysis/segformer_test_10_paper_outputs/figure_class_balance.png)
-
 ## Expected data
 
 Each `.nc` file must contain:
