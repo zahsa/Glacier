@@ -29,6 +29,7 @@ from tqdm import tqdm
 class TrainConfig:
     data_dir: str
     resume_from: str | None = None
+    init_from: str | None = None
     output_dir: str = "runs/segformer_greenland"
     image_var: str = "band_data"
     mask_var: str = "mask_combined_binary"
@@ -789,6 +790,9 @@ def save_training_checkpoint(
 
 
 def train(config: TrainConfig) -> dict[str, float]:
+    if config.resume_from and config.init_from:
+        raise ValueError("Use either resume_from or init_from, not both.")
+
     seed_everything(config.seed)
     output_dir = Path(config.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -899,6 +903,16 @@ def train(config: TrainConfig) -> dict[str, float]:
         start_epoch = checkpoint_epoch + 1
         print(f"Resuming from checkpoint: {checkpoint_path}")
         print(f"Restarting at epoch {start_epoch}/{config.epochs}")
+
+    elif config.init_from:
+        checkpoint_path = Path(config.init_from)
+        checkpoint = torch.load(checkpoint_path, map_location=device)
+        model.load_state_dict(checkpoint["model_state_dict"])
+        print(f"Initializing model weights from checkpoint: {checkpoint_path}")
+        print(
+            "Starting a fresh fine-tuning run with a new optimizer and "
+            "learning-rate schedule."
+        )
 
     print(f"Using device: {device}")
     print(
@@ -1030,7 +1044,20 @@ def parse_tuple(value: str) -> tuple[int, ...]:
 def parse_args() -> TrainConfig:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", required=True, help="Folder containing Greenland .nc patches.")
-    parser.add_argument("--resume-from", default=TrainConfig.resume_from)
+    checkpoint_group = parser.add_mutually_exclusive_group()
+    checkpoint_group.add_argument(
+        "--resume-from",
+        default=TrainConfig.resume_from,
+        help="Resume model, optimizer, and scheduler state from a checkpoint.",
+    )
+    checkpoint_group.add_argument(
+        "--init-from",
+        default=TrainConfig.init_from,
+        help=(
+            "Load model weights only, then start a fresh fine-tuning run with "
+            "a new optimizer and scheduler."
+        ),
+    )
     parser.add_argument("--output-dir", default=TrainConfig.output_dir)
     parser.add_argument("--image-var", default=TrainConfig.image_var)
     parser.add_argument("--mask-var", default=TrainConfig.mask_var)
