@@ -28,6 +28,7 @@ from tqdm import tqdm
 @dataclass
 class TrainConfig:
     data_dir: str
+    resume_from: str | None = None
     output_dir: str = "runs/segformer_greenland"
     image_var: str = "band_data"
     mask_var: str = "mask_combined_binary"
@@ -37,6 +38,7 @@ class TrainConfig:
     epochs: int = 50
     lr: float = 1e-4
     weight_decay: float = 1e-4
+    train_ratio: float = 0.70
     val_ratio: float = 0.15
     test_ratio: float = 0.15
     seed: int = 42
@@ -71,37 +73,27 @@ class NetCDFSegDataset(Dataset):
 
     def __init__(
         self,
-        folder: str | Path,
+        files: list[str | Path],
         image_var: str = "band_data",
         mask_var: str = "mask_combined_binary",
         normalization: str = "none",
     ) -> None:
-        self.folder = Path(folder)
-        self.files = sorted(self.folder.glob("*.nc"))
+        self.files = [Path(file) for file in files]
         self.image_var = image_var
         self.mask_var = mask_var
         self.normalization = normalization
 
         if not self.files:
-            placeholder_hint = ""
-            example_paths = {
-                "/path/to/Greenland_data/summer",
-                "/real/folder/that/contains/nc/files",
-                "/absolute/path/to/your/Greenland_data/summer",
-            }
-            if str(self.folder) in example_paths:
-                placeholder_hint = (
-                    " This is an example placeholder path; "
-                    "replace it with the real folder containing your NetCDF patches."
-                )
-            raise FileNotFoundError(
-                f"No .nc files found in {self.folder}.{placeholder_hint} "
-                "Pass the dataset folder with --data-dir, for example: "
-                "--data-dir /Users/rajjayvir/path/to/Greenland_data/summer"
-            )
-        if normalization not in {"none", "per_patch_standard", "per_patch_robust"}:
+            raise FileNotFoundError("The supplied file list is empty.")
+
+        if normalization not in {
+            "none",
+            "per_patch_standard",
+            "per_patch_robust",
+        }:
             raise ValueError(
-                "normalization must be one of: none, per_patch_standard, per_patch_robust"
+                "normalization must be one of: "
+                "none, per_patch_standard, per_patch_robust"
             )
 
     def __len__(self) -> int:
@@ -111,25 +103,55 @@ class NetCDFSegDataset(Dataset):
         import xarray as xr
 
         path = self.files[idx]
+
         with xr.open_dataset(path) as ds:
             image = ds[self.image_var].values.astype(np.float32)
             mask = ds[self.mask_var].values.astype(np.float32)
 
-        image = np.nan_to_num(image, nan=0.0, posinf=0.0, neginf=0.0)
-        mask = np.nan_to_num(mask, nan=0.0, posinf=0.0, neginf=0.0)
+        image = np.nan_to_num(
+            image,
+            nan=0.0,
+            posinf=0.0,
+            neginf=0.0,
+        )
+        mask = np.nan_to_num(
+            mask,
+            nan=0.0,
+            posinf=0.0,
+            neginf=0.0,
+        )
+
         mask = (mask > 0.5).astype(np.float32)
 
         if self.normalization == "per_patch_standard":
             mean = image.mean(axis=(1, 2), keepdims=True)
             std = image.std(axis=(1, 2), keepdims=True)
             image = (image - mean) / (std + 1e-6)
+
         elif self.normalization == "per_patch_robust":
-            median = np.median(image, axis=(1, 2), keepdims=True)
-            q25 = np.percentile(image, 25, axis=(1, 2), keepdims=True)
-            q75 = np.percentile(image, 75, axis=(1, 2), keepdims=True)
+            median = np.median(
+                image,
+                axis=(1, 2),
+                keepdims=True,
+            )
+            q25 = np.percentile(
+                image,
+                25,
+                axis=(1, 2),
+                keepdims=True,
+            )
+            q75 = np.percentile(
+                image,
+                75,
+                axis=(1, 2),
+                keepdims=True,
+            )
             image = (image - median) / (q75 - q25 + 1e-6)
 
-        return torch.from_numpy(image), torch.from_numpy(mask[None, ...])
+        return (
+            torch.from_numpy(image),
+            torch.from_numpy(mask[None, ...]),
+        )
 
 
 class DropPath(nn.Module):
@@ -418,16 +440,29 @@ class MetricAccumulator:
         }
 
 
-def split_indices(dataset_size: int, val_ratio: float, test_ratio: float, seed: int) -> dict[str, list[int]]:
+def split_indices(
+    dataset_size: int,
+    val_ratio: float,
+    test_ratio: float,
+    seed: int,
+) -> dict[str, list[int]]:
+    """Return reproducible random dataset indices for each split.
+
+    This compatibility helper is retained for callers that hold a single flat
+    dataset. New training runs use :func:`split_files_by_folder` to split each
+    seasonal folder independently.
+    """
+    if dataset_size <= 0:
+        raise ValueError("dataset_size must be positive.")
+    if val_ratio < 0 or test_ratio < 0 or val_ratio + test_ratio >= 1:
+        raise ValueError("val_ratio and test_ratio must be non-negative and sum to less than 1.")
+
     indices = list(range(dataset_size))
     rng = random.Random(seed)
     rng.shuffle(indices)
-
     test_size = int(dataset_size * test_ratio)
     val_size = int(dataset_size * val_ratio)
     train_size = dataset_size - val_size - test_size
-    if train_size <= 0:
-        raise ValueError("Split ratios leave no samples for training.")
 
     return {
         "train": indices[:train_size],
@@ -436,9 +471,161 @@ def split_indices(dataset_size: int, val_ratio: float, test_ratio: float, seed: 
     }
 
 
-def make_loader(dataset: Dataset, indices: list[int], batch_size: int, shuffle: bool, num_workers: int) -> DataLoader:
+def get_grouped_netcdf_files(
+    root_dir: str | Path,
+) -> list[tuple[str, list[Path]]]:
+    root_dir = Path(root_dir)
+
+    groups = []
+
+    for year in ["2015", "2020"]:
+        for season in ["summer", "winter"]:
+            folder = root_dir / year / season
+            group_name = f"{year}/{season}"
+
+            if not folder.exists():
+                print(f"WARNING: folder not found: {folder}")
+                continue
+
+            files = sorted(folder.glob("*.nc"))
+            groups.append((group_name, files))
+
+            print(f"{group_name}: {len(files)} files")
+
+    if not groups:
+        raise FileNotFoundError(
+            f"No valid year/season folders found under {root_dir}"
+        )
+
+    return groups
+
+
+def split_counts(
+    n: int,
+    train_ratio: float,
+    val_ratio: float,
+    test_ratio: float,
+) -> tuple[int, int, int]:
+    ratios = np.array(
+        [train_ratio, val_ratio, test_ratio],
+        dtype=float,
+    )
+
+    if not np.isclose(ratios.sum(), 1.0):
+        raise ValueError(
+            f"Ratios must sum to 1. Current sum: {ratios.sum():.4f}"
+        )
+
+    raw_counts = ratios * n
+    counts = np.floor(raw_counts).astype(int)
+
+    remaining = n - counts.sum()
+    decimal_parts = raw_counts - counts
+
+    order = np.argsort(decimal_parts)[::-1]
+
+    for idx in order[:remaining]:
+        counts[idx] += 1
+
+    # Give each subset at least one file when possible.
+    if n >= 3:
+        for split_idx in [1, 2]:
+            if counts[split_idx] == 0:
+                donor_idx = int(np.argmax(counts))
+
+                if counts[donor_idx] > 1:
+                    counts[donor_idx] -= 1
+                    counts[split_idx] += 1
+
+        if counts[0] == 0:
+            donor_idx = int(np.argmax(counts[1:])) + 1
+
+            if counts[donor_idx] > 1:
+                counts[donor_idx] -= 1
+                counts[0] += 1
+
+    return (
+        int(counts[0]),
+        int(counts[1]),
+        int(counts[2]),
+    )
+
+
+def split_files_by_folder(
+    groups: list[tuple[str, list[Path]]],
+    train_ratio: float,
+    val_ratio: float,
+    test_ratio: float,
+    seed: int,
+) -> dict[str, list[Path]]:
+    rng = random.Random(seed)
+
+    train_files = []
+    val_files = []
+    test_files = []
+
+    print("\n========== Split per folder ==========")
+
+    for group_name, group_files in groups:
+        files = list(group_files)
+        rng.shuffle(files)
+
+        n = len(files)
+
+        if n == 0:
+            print(f"{group_name}: no files")
+            continue
+
+        n_train, n_val, n_test = split_counts(
+            n=n,
+            train_ratio=train_ratio,
+            val_ratio=val_ratio,
+            test_ratio=test_ratio,
+        )
+
+        group_train = files[:n_train]
+
+        group_val = files[
+            n_train:
+            n_train + n_val
+        ]
+
+        group_test = files[
+            n_train + n_val:
+            n_train + n_val + n_test
+        ]
+
+        train_files.extend(group_train)
+        val_files.extend(group_val)
+        test_files.extend(group_test)
+
+        print(
+            f"{group_name}: "
+            f"train={len(group_train)}, "
+            f"val={len(group_val)}, "
+            f"test={len(group_test)}"
+        )
+
+    print("\n========== Total split ==========")
+    print(f"Train files: {len(train_files)}")
+    print(f"Val files  : {len(val_files)}")
+    print(f"Test files : {len(test_files)}")
+
+    return {
+        "train": train_files,
+        "val": val_files,
+        "test": test_files,
+    }
+
+
+def make_loader(
+    dataset: Dataset,
+    batch_size: int,
+    shuffle: bool,
+    num_workers: int,
+) -> DataLoader:
     return DataLoader(
-        Subset(dataset, indices),
+        dataset,
         batch_size=batch_size,
         shuffle=shuffle,
         num_workers=num_workers,
@@ -575,6 +762,32 @@ def build_model(config: TrainConfig) -> SegFormer:
     )
 
 
+def save_training_checkpoint(
+    path: Path,
+    epoch: int,
+    model: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    scheduler: torch.optim.lr_scheduler.LRScheduler,
+    scaler: torch.cuda.amp.GradScaler,
+    config: TrainConfig,
+    best_val_dice: float,
+    val_metrics: dict[str, float] | None = None,
+) -> None:
+    torch.save(
+        {
+            "epoch": epoch,
+            "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+            "scheduler_state_dict": scheduler.state_dict(),
+            "scaler_state_dict": scaler.state_dict(),
+            "best_val_dice": best_val_dice,
+            "config": asdict(config),
+            "val_metrics": val_metrics,
+        },
+        path,
+    )
+
+
 def train(config: TrainConfig) -> dict[str, float]:
     seed_everything(config.seed)
     output_dir = Path(config.output_dir)
@@ -582,26 +795,72 @@ def train(config: TrainConfig) -> dict[str, float]:
     with (output_dir / "config.json").open("w") as handle:
         json.dump(asdict(config), handle, indent=2)
 
-    dataset = NetCDFSegDataset(
-        config.data_dir,
+    groups = get_grouped_netcdf_files(config.data_dir)
+
+    split_files = split_files_by_folder(
+        groups=groups,
+        train_ratio=config.train_ratio,
+        val_ratio=config.val_ratio,
+        test_ratio=config.test_ratio,
+        seed=config.seed,
+    )
+
+    train_dataset = NetCDFSegDataset(
+        files=split_files["train"],
         image_var=config.image_var,
         mask_var=config.mask_var,
         normalization=config.normalization,
     )
-    splits = split_indices(len(dataset), config.val_ratio, config.test_ratio, config.seed)
+
+    val_dataset = NetCDFSegDataset(
+        files=split_files["val"],
+        image_var=config.image_var,
+        mask_var=config.mask_var,
+        normalization=config.normalization,
+    )
+
+    test_dataset = NetCDFSegDataset(
+        files=split_files["test"],
+        image_var=config.image_var,
+        mask_var=config.mask_var,
+        normalization=config.normalization,
+    )
+
+    root_path = Path(config.data_dir)
+
     with (output_dir / "splits.json").open("w") as handle:
         json.dump(
             {
-                split: [dataset.files[index].name for index in indices]
-                for split, indices in splits.items()
+                split_name: [
+                    str(path.relative_to(root_path))
+                    for path in files
+                ]
+                for split_name, files in split_files.items()
             },
             handle,
             indent=2,
         )
 
-    train_loader = make_loader(dataset, splits["train"], config.batch_size, True, config.num_workers)
-    val_loader = make_loader(dataset, splits["val"], config.batch_size, False, config.num_workers)
-    test_loader = make_loader(dataset, splits["test"], config.batch_size, False, config.num_workers)
+    train_loader = make_loader(
+        dataset=train_dataset,
+        batch_size=config.batch_size,
+        shuffle=True,
+        num_workers=config.num_workers,
+    )
+
+    val_loader = make_loader(
+        dataset=val_dataset,
+        batch_size=config.batch_size,
+        shuffle=False,
+        num_workers=config.num_workers,
+    )
+
+    test_loader = make_loader(
+        dataset=test_dataset,
+        batch_size=config.batch_size,
+        shuffle=False,
+        num_workers=config.num_workers,
+    )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = build_model(config).to(device)
@@ -613,12 +872,42 @@ def train(config: TrainConfig) -> dict[str, float]:
 
     best_val_dice = -math.inf
     best_path = output_dir / "best_segformer_greenland.pt"
+    last_path = output_dir / "last_segformer_greenland.pt"
     metrics_path = output_dir / "metrics.csv"
+    start_epoch = 1
+
+    if config.resume_from:
+        checkpoint_path = Path(config.resume_from)
+        checkpoint = torch.load(checkpoint_path, map_location=device)
+        checkpoint_epoch = int(checkpoint["epoch"])
+        model.load_state_dict(checkpoint["model_state_dict"])
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        scheduler_state_dict = checkpoint.get("scheduler_state_dict")
+        if scheduler_state_dict is not None:
+            scheduler.load_state_dict(scheduler_state_dict)
+        else:
+            scheduler.last_epoch = checkpoint_epoch
+            scheduler._step_count = checkpoint_epoch + 1
+            scheduler._last_lr = [group["lr"] for group in optimizer.param_groups]
+        scaler_state_dict = checkpoint.get("scaler_state_dict")
+        if scaler_state_dict is not None:
+            scaler.load_state_dict(scaler_state_dict)
+        best_val_dice = checkpoint.get(
+            "best_val_dice",
+            checkpoint.get("val_metrics", {}).get("dice", best_val_dice),
+        )
+        start_epoch = checkpoint_epoch + 1
+        print(f"Resuming from checkpoint: {checkpoint_path}")
+        print(f"Restarting at epoch {start_epoch}/{config.epochs}")
 
     print(f"Using device: {device}")
-    print(f"Samples: train={len(splits['train'])}, val={len(splits['val'])}, test={len(splits['test'])}")
+    print(
+        f"Samples: train={len(train_dataset)}, "
+        f"val={len(val_dataset)}, "
+        f"test={len(test_dataset)}"
+    )
 
-    for epoch in range(1, config.epochs + 1):
+    for epoch in range(start_epoch, config.epochs + 1):
         train_metrics = run_epoch(
             model,
             train_loader,
@@ -645,6 +934,18 @@ def train(config: TrainConfig) -> dict[str, float]:
         row.update({f"val_{key}": value for key, value in val_metrics.items()})
         write_metrics_row(metrics_path, row)
 
+        save_training_checkpoint(
+            last_path,
+            epoch,
+            model,
+            optimizer,
+            scheduler,
+            scaler,
+            config,
+            best_val_dice,
+            val_metrics,
+        )
+
         print(
             f"Epoch {epoch:03d} | "
             f"train loss={train_metrics['loss']:.4f} dice={train_metrics['dice']:.4f} "
@@ -654,26 +955,28 @@ def train(config: TrainConfig) -> dict[str, float]:
 
         if val_metrics["dice"] > best_val_dice:
             best_val_dice = val_metrics["dice"]
-            torch.save(
-                {
-                    "epoch": epoch,
-                    "model_state_dict": model.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
-                    "config": asdict(config),
-                    "val_metrics": val_metrics,
-                },
+            save_training_checkpoint(
                 best_path,
+                epoch,
+                model,
+                optimizer,
+                scheduler,
+                scaler,
+                config,
+                best_val_dice,
+                val_metrics,
             )
             print(f"Saved new best checkpoint: {best_path}")
 
-    torch.save(
-        {
-            "epoch": config.epochs,
-            "model_state_dict": model.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
-            "config": asdict(config),
-        },
-        output_dir / "last_segformer_greenland.pt",
+    save_training_checkpoint(
+        last_path,
+        config.epochs,
+        model,
+        optimizer,
+        scheduler,
+        scaler,
+        config,
+        best_val_dice,
     )
 
     checkpoint = torch.load(best_path, map_location=device)
@@ -704,14 +1007,14 @@ def train(config: TrainConfig) -> dict[str, float]:
         json.dump(test_metrics, handle, indent=2)
 
     save_prediction_examples(
-        model,
-        dataset,
-        splits["test"],
-        output_dir / "prediction_examples",
-        device,
-        config.threshold,
-        config.sample_plots,
-        config.seed,
+        model=model,
+        dataset=test_dataset,
+        indices=list(range(len(test_dataset))),
+        output_dir=output_dir / "prediction_examples",
+        device=device,
+        threshold=config.threshold,
+        count=config.sample_plots,
+        seed=config.seed,
     )
 
     print("Test metrics:")
@@ -727,6 +1030,7 @@ def parse_tuple(value: str) -> tuple[int, ...]:
 def parse_args() -> TrainConfig:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", required=True, help="Folder containing Greenland .nc patches.")
+    parser.add_argument("--resume-from", default=TrainConfig.resume_from)
     parser.add_argument("--output-dir", default=TrainConfig.output_dir)
     parser.add_argument("--image-var", default=TrainConfig.image_var)
     parser.add_argument("--mask-var", default=TrainConfig.mask_var)
@@ -758,6 +1062,7 @@ def parse_args() -> TrainConfig:
     parser.add_argument("--drop-rate", type=float, default=TrainConfig.drop_rate)
     parser.add_argument("--attn-drop-rate", type=float, default=TrainConfig.attn_drop_rate)
     parser.add_argument("--sample-plots", type=int, default=TrainConfig.sample_plots)
+    parser.add_argument("--train-ratio", type=float, default=TrainConfig.train_ratio)
 
     args = parser.parse_args()
     return TrainConfig(**vars(args))
