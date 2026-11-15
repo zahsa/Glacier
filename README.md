@@ -1,58 +1,20 @@
-# Generate Landsat and ERA5 GeoTIFF Training Data
+# Glacier detection and tracking 
 
-This branch uses Google Earth Engine to build geospatial image stacks around a configured study point and export them as GeoTIFF files to Google Drive.
+This project utilizes satellite image data to detect glaciers and track changes in their size and volume over time. By applying image processing and remote sensing techniques, it quantifies glacier retreat and melting patterns, providing valuable insights into the impacts of climate change. 
 
-## Scripts
 
-- `method/create_geotiff_data.py` — exports RGB, NDSI, FMASK snow, AGEI binary/continuous/sigmoid masks, ERA5 climate aggregates, longitude, and latitude.
-- `method/create_geotiff_data_sigmoid_added.py` — extends the stack with normalized NDSI/AGEI, a combined score, sigmoid snow probability, confidence, and high/medium/low pseudo-label masks.
-- `method/readme.txt` — original execution notes.
 
-## Requirements
+# Guideline for students:
+1- Always commit your changes to feature branches named after the specific task you are working on:
 
-```bash
-pip install earthengine-api
-earthengine authenticate
-```
+  feature/method
+  
+  feature/test-method-external-data
+  
+  feature/apply-method-to-our-data
+  
+  You can create more sub-branches in feature if needed.
+  
+2- Once a task is completed, create a Pull Request (PR) to merge your branch into the develop branch.
 
-The scripts require access to Google Earth Engine and permission to export to Google Drive.
 
-## Configuration
-
-Edit the constants at the top of the chosen script, including:
-
-- `RUN_NAME` / Drive folder name
-- Earth Engine project ID
-- study longitude and latitude
-- analysis year and spatial extent
-- NDSI and AGEI thresholds
-
-The current workflow builds a Landsat 8 Collection 2 Level 2 summer composite, applies QA masking/scaling, and joins mean/summed ERA5-Land hourly climate variables for the same season.
-
-## Run
-
-```bash
-python method/create_geotiff_data.py
-```
-
-or:
-
-```bash
-python method/create_geotiff_data_sigmoid_added.py
-```
-
-The script starts an asynchronous `ee.batch.Export.image.toDrive` task. Monitor it in the Earth Engine Tasks interface and wait for completion before looking in Drive.
-
-## Exported bands
-
-The extended script exports RGB reflectance; NDSI, normalized NDSI, AGEI, normalized AGEI, and their combined index; snow probability and confidence; pseudo-label masks; NDSI, FMASK, and AGEI masks; ERA5 2 m temperature, snow depth, snowfall, and total precipitation; and pixel longitude/latitude.
-
-## Data images
-
-No exported GeoTIFF or rendered preview is committed on this branch. After export, inspect the band names and projection, then render representative RGB, probability, and mask panels before using the files for training.
-
-## Notes
-
-- Earth Engine exports are remote and may take time or fail because of quota, region size, or pixel limits.
-- The output is a multi-band analytical raster; GIS software may not automatically display it as a natural-colour image.
-- Validate threshold direction and the sigmoid response against known snow/non-snow samples before treating pseudo-labels as ground truth.
