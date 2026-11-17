@@ -274,7 +274,7 @@ def _cell_index(axis, values, tol=0.5):
     return idx
 
 
-def era5_pixel_fields(ds, lat, lon, freeze=273.15, features=None):
+def era5_pixel_fields(ds, lat, lon, freeze=273.15, features=None, tol=0.5):
     """Per-pixel ERA5: every pixel takes its own containing cell's value.
 
     No spatial averaging, no interpolation. A 7.68 km patch straddling two
@@ -300,8 +300,8 @@ def era5_pixel_fields(ds, lat, lon, freeze=273.15, features=None):
     if la.shape != lo.shape:
         raise ValueError(f"lat {la.shape} and lon {lo.shape} must match")
 
-    iy = _cell_index(np.asarray(ds.lat.values), la)
-    ix = _cell_index(np.asarray(ds.lon.values), lo)
+    iy = _cell_index(np.asarray(ds.lat.values), la, tol)
+    ix = _cell_index(np.asarray(ds.lon.values), lo, tol)
     on_grid = (iy >= 0) & (ix >= 0)
 
     valid = np.zeros(la.shape, dtype=bool)
@@ -342,8 +342,11 @@ def era5_pixel_fields_filled(land, era5, lat, lon, freeze=273.15,
     read it together with `era5_source`.
     """
     names = list(features) if features is not None else PIXEL_FEATURES
+    # ERA5-Land keeps the half-cell edge cutoff so off-grid pixels fall through
+    # to ERA5; ERA5 itself is pure nearest-cell (no cutoff), per Zahra
+    # 2026-11-13, so every pixel with valid lat/lon gets a value.
     a = era5_pixel_fields(land, lat, lon, freeze, names)
-    b = era5_pixel_fields(era5, lat, lon, freeze, names)
+    b = era5_pixel_fields(era5, lat, lon, freeze, names, tol=np.inf)
 
     use_b = (~a["era5_valid"]) & b["era5_valid"]
     out = {}
